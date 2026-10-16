@@ -127,3 +127,10 @@ pub use super::{
 // `super::std_vendor` is hidden, which makes the macro inline for some reason.
 #[doc(no_inline)]
 pub use super::dbg;
+
+#[doc(inline)]
+pub use super::std_vendor::{
+    cold_path,
+    likely,
+    unlikely, //
+};
