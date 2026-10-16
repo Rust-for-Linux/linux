@@ -164,10 +164,10 @@ macro_rules! warn_on_inner {
         #[cfg(not(CONFIG_DEBUG_BUGVERBOSE_DETAILED))]
         const COND_STR: &str = file!();
 
-        if cond {
+        if $crate::prelude::unlikely(cond) {
             $crate::warn_flags!(COND_STR, $once);
         }
-        cond
+        $crate::prelude::unlikely(cond)
     }};
 }
 
