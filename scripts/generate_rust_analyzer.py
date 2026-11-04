@@ -227,6 +227,12 @@ def generate_crates(
         [core],
     )
 
+    append_crate(
+        "core_builtins",
+        srctree / "rust" / "core_builtins.rs",
+        [core, compiler_builtins],
+    )
+
     proc_macro2 = append_crate(
         "proc_macro2",
         srctree / "rust" / "proc-macro2" / "lib.rs",
