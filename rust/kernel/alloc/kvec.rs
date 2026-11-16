@@ -23,7 +23,8 @@ use crate::{
     page::{
         AsPageIter,
         PAGE_SIZE, //
-    }, //
+    },
+    unsafe_precondition_assert, //
 };
 
 use core::{
@@ -685,6 +686,8 @@ where
         let layout = if Self::is_zst() {
             ArrayLayout::empty()
         } else {
+            unsafe_precondition_assert!(length <= capacity);
+
             // SAFETY: By the safety requirements of this function, `capacity * size_of::<T>()` is
             // smaller than `isize::MAX`.
             unsafe { ArrayLayout::new_unchecked(capacity) }
@@ -1622,6 +1625,18 @@ impl<'vec, T> Drop for DrainAll<'vec, T> {
 mod tests {
     use super::*;
     use crate::prelude::*;
+
+    #[test]
+    fn test_kvec_from_raw_parts_zst() {
+        let ptr = NonNull::<()>::dangling().as_ptr();
+
+        // SAFETY: For a zero-sized type, `ptr` only needs to be dangling and well aligned.
+        // The capacity argument is ignored.
+        let v = unsafe { KVec::from_raw_parts(ptr, 3, 0) };
+
+        assert_eq!(v.len(), 3);
+        assert_eq!(v.capacity(), usize::MAX);
+    }
 
     #[test]
     fn test_kvec_retain() {
