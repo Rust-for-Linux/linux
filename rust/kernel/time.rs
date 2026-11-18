@@ -512,6 +512,7 @@ impl ops::Div for Delta {
     ///
     /// Panics if `rhs` is zero, or if `self` represents [`i64::MIN`] nanoseconds
     /// and `rhs` represents `-1` nanosecond.
+    #[track_caller]
     #[inline]
     fn div(self, rhs: Self) -> Self::Output {
         if rhs.value == 0 {
@@ -809,6 +810,7 @@ impl Delta {
     /// assert_eq!(Delta::from_nanos(10).rem_nanos(3).as_nanos(), 1);
     /// assert_eq!(Delta::from_nanos(-10).rem_nanos(3).as_nanos(), -1);
     /// ```
+    #[track_caller]
     #[inline]
     pub fn rem_nanos(self, divisor: i32) -> Self {
         if divisor == 0 {
