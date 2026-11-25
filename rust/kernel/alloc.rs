@@ -7,6 +7,7 @@ pub mod arrayvec;
 pub mod kbox;
 pub mod kvec;
 pub mod layout;
+pub mod scoped;
 
 pub use self::arrayvec::ArrayVec;
 
