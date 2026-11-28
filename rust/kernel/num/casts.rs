@@ -41,8 +41,6 @@
 //! let b: u64 = 4096usize.into_safe_cast();
 //! ```
 
-use crate::prelude::*;
-
 /// Implements safe `as` conversion functions from a given type into a series of target types.
 ///
 /// These functions can be used in place of `as`, with the guarantee that they will be lossless.

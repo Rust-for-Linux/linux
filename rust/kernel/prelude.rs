@@ -13,12 +13,6 @@
 
 #[doc(no_inline)]
 pub use core::{
-    mem::{
-        align_of,
-        align_of_val,
-        size_of,
-        size_of_val, //
-    },
     pin::Pin, //
 };
 
