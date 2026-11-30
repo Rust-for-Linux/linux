@@ -28,7 +28,7 @@ pub struct ExtCapId(u16);
 
 impl ExtCapId {
     /// Single Root I/O Virtualization.
-    pub const SRIOV: Self = Self(casts::u32_into_u16::<{ bindings::PCI_EXT_CAP_ID_SRIOV }>());
+    pub const SRIOV: Self = Self(cv!(bindings::PCI_EXT_CAP_ID_SRIOV));
 
     /// Returns the raw PCIe extended capability ID.
     #[inline]
