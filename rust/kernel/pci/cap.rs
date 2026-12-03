@@ -237,7 +237,7 @@ impl ExtSriovCapability<'_> {
     /// VF Offset itself.
     #[inline]
     pub fn first_vf_offset(&self) -> u16 {
-        crate::io_read!(*self, .vf_offset)
+        crate::io::io_read!(*self, .vf_offset)
     }
 
     /// Returns an iterator over decoded VF BAR register encodings.
@@ -252,7 +252,7 @@ impl ExtSriovCapability<'_> {
     /// memory BAR, or if a 64-bit encoding has no upper DWORD.
     pub fn vf_bars(&self) -> Result<impl Iterator<Item = ExtSriovVfBar>> {
         let slots: [u32; NUM_VF_BARS] =
-            core::array::from_fn(|slot| crate::io_read!(*self, .vf_bar[panic: slot]));
+            core::array::from_fn(|slot| crate::io::io_read!(*self, .vf_bar[panic: slot]));
         let mut slots = slots.into_iter();
         let mut bars = [None; NUM_VF_BARS];
         let mut count = 0;
