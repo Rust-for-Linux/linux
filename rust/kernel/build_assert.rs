@@ -70,7 +70,7 @@ pub use crate::{
 };
 
 #[doc(hidden)]
-pub use build_error::build_error as build_error_fn;
+pub use const_eval_select::build_error as build_error_fn;
 
 /// Static assert (i.e. compile-time assert).
 ///

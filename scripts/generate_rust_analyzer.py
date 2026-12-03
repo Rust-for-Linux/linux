@@ -264,9 +264,9 @@ def generate_crates(
         [std, proc_macro, proc_macro2, quote, syn],
     )
 
-    build_error = append_crate(
-        "build_error",
-        srctree / "rust" / "build_error.rs",
+    const_eval_select = append_crate(
+        "const_eval_select",
+        srctree / "rust" / "const_eval_select.rs",
         [core, compiler_builtins],
     )
 
@@ -322,7 +322,7 @@ def generate_crates(
     bindings = append_crate_with_generated("bindings", [core, ffi, pin_init])
     uapi = append_crate_with_generated("uapi", [core, ffi, pin_init])
     kernel = append_crate_with_generated(
-        "kernel", [core, macros, build_error, pin_init, ffi, bindings, uapi, zerocopy, zerocopy_derive]
+        "kernel", [core, macros, const_eval_select, pin_init, ffi, bindings, uapi, zerocopy, zerocopy_derive]
     )
 
     scripts = srctree / "scripts"
