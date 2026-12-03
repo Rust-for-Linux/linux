@@ -10,6 +10,7 @@
 #![feature(extract_if)]
 
 mod concat_idents;
+mod const_eval;
 mod export;
 mod fmt;
 mod for_lt;
@@ -317,6 +318,28 @@ pub fn fmt(input: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn concat_idents(input: TokenStream) -> TokenStream {
     concat_idents::concat_idents(parse_macro_input!(input)).into()
+}
+
+/// Mark a function as usable from const evaluation only.
+///
+/// Build will fail if the function is used in runtime code.
+///
+/// # Examples
+///
+/// ```
+/// use kernel::const_eval::const_only;
+///
+/// #[const_only]
+/// const fn call_for_const_eval_only() {
+///     // This code will be executed only during const eval!
+/// }
+///
+/// const _: () = call_for_const_eval_only();
+/// ```
+#[proc_macro_attribute]
+pub fn const_only(attr: TokenStream, input: TokenStream) -> TokenStream {
+    parse_macro_input!(attr as syn::parse::Nothing);
+    const_eval::const_only(parse_macro_input!(input)).into()
 }
 
 /// Paste identifiers together.

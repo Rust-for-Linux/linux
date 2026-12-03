@@ -30,3 +30,15 @@
 pub const fn build_error(msg: &'static str) -> ! {
     panic!("{}", msg);
 }
+
+/// Assert that the code is in const evaluation.
+///
+/// Triggers a build error if called at runtime.
+#[cfg(any(const_eval, CONFIG_RUST_BUILD_ASSERT_ALLOW))]
+#[inline(never)]
+#[export_name = "rust_const_eval_called_at_runtime"]
+#[track_caller]
+pub const fn assert_in_const_eval() {
+    #[cfg(not(const_eval))]
+    panic!("#[const_only] function called at runtime");
+}
