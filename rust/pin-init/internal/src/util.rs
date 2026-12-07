@@ -5,9 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, ToTokens};
 use syn::{
-    parse_quote, visit::Visit, visit_mut::VisitMut, Attribute, BoundLifetimes, GenericParam,
-    Generics, Index, Lifetime, Member, PredicateLifetime, Token, Type, TypePath, VisRestricted,
-    Visibility,
+    parse_quote, punctuated::Pair, visit::Visit, visit_mut::VisitMut, Attribute, BoundLifetimes,
+    GenericParam, Generics, Index, Lifetime, Member, PredicateLifetime, PredicateType, Token, Type,
+    TypePath, VisRestricted, Visibility, WherePredicate,
 };
 
 use crate::DiagCtxt;
@@ -81,6 +81,65 @@ impl MemberExt for Member {
             Member::Named(ident) => format!("`{ident}`"),
             Member::Unnamed(Index { index, .. }) => format!("index `{index}`"),
         }
+    }
+}
+
+pub(crate) trait GenericsExt {
+    /// Normalize all bounds from generic parameters to the `where` clause.
+    fn normalize_bounds(&self) -> Self;
+}
+
+impl GenericsExt for Generics {
+    fn normalize_bounds(&self) -> Self {
+        let mut ret = self.clone();
+        let mut predicates = Vec::new();
+
+        for pair in ret.params.pairs_mut() {
+            let (param, punct) = pair.into_tuple();
+            match param {
+                GenericParam::Lifetime(param) => {
+                    let colon_token = param.colon_token.take();
+                    if !param.bounds.is_empty() {
+                        predicates.push(Pair::Punctuated(
+                            WherePredicate::Lifetime(PredicateLifetime {
+                                lifetime: param.lifetime.clone(),
+                                colon_token: colon_token.unwrap_or_default(),
+                                bounds: std::mem::take(&mut param.bounds),
+                            }),
+                            punct.copied().unwrap_or_default(),
+                        ));
+                    }
+                }
+                GenericParam::Type(param) => {
+                    let colon_token = param.colon_token.take();
+                    if !param.bounds.is_empty() {
+                        predicates.push(Pair::Punctuated(
+                            WherePredicate::Type(PredicateType {
+                                lifetimes: None,
+                                bounded_ty: Type::Path(TypePath {
+                                    qself: None,
+                                    path: param.ident.clone().into(),
+                                }),
+                                colon_token: colon_token.unwrap_or_default(),
+                                bounds: std::mem::take(&mut param.bounds),
+                            }),
+                            punct.copied().unwrap_or_default(),
+                        ));
+                    }
+                }
+                GenericParam::Const(_) => (),
+            }
+        }
+
+        if !predicates.is_empty() {
+            let whr = ret.make_where_clause();
+            whr.predicates = predicates
+                .into_iter()
+                .chain(std::mem::take(&mut whr.predicates).into_pairs())
+                .collect();
+        }
+
+        ret
     }
 }
 
