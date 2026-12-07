@@ -6,7 +6,8 @@ use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, ToTokens};
 use syn::{
     parse_quote, visit::Visit, visit_mut::VisitMut, Attribute, BoundLifetimes, GenericParam,
-    Generics, Index, Lifetime, Member, Token, Type, TypePath, VisRestricted, Visibility,
+    Generics, Index, Lifetime, Member, PredicateLifetime, Token, Type, TypePath, VisRestricted,
+    Visibility,
 };
 
 use crate::DiagCtxt;
@@ -280,6 +281,9 @@ pub(crate) trait LifetimeExt {
     ///
     /// The created lifetime has the same span.
     fn from_ident(ident: &Ident) -> Self;
+
+    /// Construct a lifetime bound on this lifetime.
+    fn new_bound<'a>(&self, lifetime: impl IntoIterator<Item = &'a Lifetime>) -> PredicateLifetime;
 }
 
 impl LifetimeExt for Lifetime {
@@ -294,6 +298,14 @@ impl LifetimeExt for Lifetime {
         Lifetime {
             apostrophe: ident.span(),
             ident: ident.clone(),
+        }
+    }
+
+    fn new_bound<'a>(&self, lifetime: impl IntoIterator<Item = &'a Lifetime>) -> PredicateLifetime {
+        PredicateLifetime {
+            lifetime: self.clone(),
+            colon_token: Default::default(),
+            bounds: lifetime.into_iter().cloned().collect(),
         }
     }
 }

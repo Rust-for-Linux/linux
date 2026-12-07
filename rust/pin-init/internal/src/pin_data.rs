@@ -601,11 +601,10 @@ fn expand(
         for param in struct_.generics.params.iter() {
             match param {
                 GenericParam::Lifetime(param) => {
-                    let lt = &param.lifetime;
                     field_lts_outlive_chain
                         .make_where_clause()
                         .predicates
-                        .push(parse_quote!(#lt: #field_lt));
+                        .push(param.lifetime.new_bound([field_lt]).into());
                 }
                 GenericParam::Type(param) => {
                     let ty = &param.ident;
@@ -687,7 +686,7 @@ fn expand(
             field_lts_split_variance_outlive_chain
                 .make_where_clause()
                 .predicates
-                .push(parse_quote!(#lt: #field_lt));
+                .push(lt.new_bound([field_lt]).into());
         }
 
         for ty in field.generic_ty_captures.iter() {
@@ -703,7 +702,7 @@ fn expand(
                 field_lts_split_variance_outlive_chain
                     .make_where_clause()
                     .predicates
-                    .push(parse_quote!(#lt: #field_lt));
+                    .push(lt.new_bound([field_lt]).into());
             }
         }
 
