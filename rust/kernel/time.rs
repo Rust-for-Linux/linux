@@ -27,6 +27,8 @@
 use core::marker::PhantomData;
 use core::ops;
 
+use crate::prelude::*;
+
 pub mod delay;
 pub mod hrtimer;
 
@@ -772,7 +774,7 @@ impl Delta {
         // The quotient `(nsecs * HZ + NSEC_PER_SEC - 1) / NSEC_PER_SEC` has to fit in
         // `u64`; `nsecs * HZ` does not. With `HZ <= NSEC_PER_SEC` the numerator is at
         // most `(nsecs + 1) * NSEC_PER_SEC - 1`, so the quotient is at most `nsecs`.
-        crate::static_assert!(HZ <= NSEC_PER_SEC as u64);
+        static_assert!(HZ <= NSEC_PER_SEC as u64);
 
         // CAST: `i64::max()` makes the value non-negative, so the cast keeps it.
         let nsecs = i64::max(self.as_nanos(), 0) as u64;

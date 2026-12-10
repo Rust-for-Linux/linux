@@ -7,7 +7,7 @@ use crate::{
         impl_slice_eq,
         PushError, //
     },
-    const_assert,
+    build_assert::const_assert,
     error::{
         code::EINVAL,
         Error,
