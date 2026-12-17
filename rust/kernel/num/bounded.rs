@@ -239,8 +239,18 @@ fn fits_within<T: Integer>(value: T, num_bits: u32) -> bool {
 /// assert_eq!(v, None);
 /// ```
 #[repr(transparent)]
-#[derive(Clone, Copy, Debug, Default, Hash)]
+#[derive(Clone, Copy, Debug, Hash)]
 pub struct Bounded<T: Integer, const N: u32>(T);
+
+impl<T: Integer + Default, const N: u32> Default for Bounded<T, N> {
+    #[inline]
+    fn default() -> Self {
+        // SAFETY: `Integer` is sealed and only implemented for primitive integers,
+        // whose default value is zero, which fits in any nonzero number of bits.
+        // `__new` checks the bit width at build time.
+        unsafe { Self::__new(T::default()) }
+    }
+}
 
 /// Validating the value as a const expression cannot be done as a regular method, as the
 /// arithmetic operations we rely on to check the bounds are not const. Thus, implement
